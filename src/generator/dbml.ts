@@ -1,5 +1,6 @@
 import { DMMF } from '@prisma/generator-helper';
 import { generateTables } from './table';
+import { generateTableGroups } from './table-groups';
 import { generateEnums } from './enums';
 import { generateRelations } from './relations';
 import { generateManyToManyTables } from './many-to-many-tables';
@@ -24,6 +25,11 @@ export function generateDBMLSchema(
   const manyToManyTables = allowManyToMany
     ? generateManyToManyTables(dmmf.datamodel.models, mapToDbSchema)
     : [];
+  const tableGroups = generateTableGroups(
+    dmmf.datamodel.models,
+    allowManyToMany,
+    mapToDbSchema,
+  );
   const enums = generateEnums(dmmf.datamodel.enums);
   const refs = generateRelations(dmmf.datamodel.models, mapToDbSchema);
   const project = projectOptions ? generateProject(projectOptions) : [];
@@ -33,6 +39,7 @@ export function generateDBMLSchema(
     ...project,
     ...tables,
     ...manyToManyTables,
+    ...tableGroups,
     ...enums,
     ...refs,
   ].join('\n\n');

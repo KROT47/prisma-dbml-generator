@@ -4,6 +4,7 @@ export enum DBMLKeywords {
   Note = 'note',
   NotNull = 'not null',
   Table = 'Table',
+  TableGroup = 'TableGroup',
   Unique = 'unique',
   Pk = 'pk',
   Indexes = 'indexes',

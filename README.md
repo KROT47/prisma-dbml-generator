@@ -33,7 +33,7 @@ Updates every time `npx prisma generate` runs. Use [dbdiagram.io](https://dbdiag
 1. Install this generator:
 
 ```bash
-npm install -D prisma-dbml-generator
+npm install -D @metamorph/prisma-dbml-generator
 ```
 
 2. Add the generator to the `schema.prisma`
@@ -176,6 +176,61 @@ generator dbml {
   projectNote = "Test project description"
 }
 ```
+
+## Table groups
+
+Add `@group <name>` on its own `///` line above a model. Models with the same name go into one [TableGroup](https://dbml.dbdiagram.io/docs#tablegroup).
+
+```prisma
+/// One user action
+/// @group history
+model Operation {
+  id Int @id
+}
+
+/// @group history
+model UndoCursor {
+  id Int @id
+}
+```
+
+generates
+
+```dbml
+Table Operation {
+  id Int [pk]
+
+  Note: 'One user action'
+}
+
+Table UndoCursor {
+  id Int [pk]
+}
+
+TableGroup history {
+  Operation
+  UndoCursor
+}
+```
+
+- The rest of the line is the group name. A name with anything besides letters, digits and `_` is quoted: `@group Flow runs` gives `TableGroup "Flow runs"`.
+- A many-to-many join table joins a group when both of its models are in that group.
+- `prisma generate` fails if `@group` has no name, or if one model has two different groups.
+
+## Annotations in `///` comments
+
+A `///` line that starts with `@.` or `@` followed by a lowercase letter is treated as an annotation for a generator and is left out of table and field notes. This includes `@group`, `@type(...)`, `@tsType(...)`, `@check(...)` and `@.default(...)`. An annotation must fit on one line.
+
+```prisma
+model Place {
+  id Int @id
+  /// Coordinates of the entrance
+  /// @type(imports.point)
+  point String
+}
+```
+
+gives `point String [not null, note: 'Coordinates of the entrance']`. Other text stays in the note, including an `@` in the middle of a sentence and names starting with a capital, such as `@FieldType(...)`.
 
 ## Development
 

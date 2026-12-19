@@ -5,22 +5,27 @@ export function generateManyToManyTables(
   models: DMMF.Model[],
   mapToDbSchema: boolean = false,
 ): string[] {
-  const manyToManyFields = filterManyToManyRelationFields(models);
-  if (manyToManyFields.length === 0) {
-    return [];
-  }
-  return generateTables(manyToManyFields, models, [], mapToDbSchema);
+  return getManyToManyRelations(models).map(
+    (fields) =>
+      `Table ${fields[0].relationName} {\n` +
+      `${generateJoinFields(fields, models, mapToDbSchema)}` +
+      '\n}',
+  );
 }
 
-function generateTables(
-  manyToManyFields: DMMF.Field[],
+export function getManyToManyRelations(
   models: DMMF.Model[],
-  manyToManyTables: string[] = [],
-  mapToDbSchema: boolean = false,
-): string[] {
+): [DMMF.Field, DMMF.Field][] {
+  return pairFields(filterManyToManyRelationFields(models));
+}
+
+function pairFields(
+  manyToManyFields: DMMF.Field[],
+  pairs: [DMMF.Field, DMMF.Field][] = [],
+): [DMMF.Field, DMMF.Field][] {
   const manyFirst = manyToManyFields.shift();
   if (!manyFirst) {
-    return manyToManyTables;
+    return pairs;
   }
 
   // In the case of a manyMany, second field should be found
@@ -28,27 +33,17 @@ function generateTables(
     (field) => field.relationName === manyFirst.relationName,
   )!;
 
-  // If its a manyMany, generate the join table
+  // If its a manyMany, keep the pair
   // Else, it's a oneMany: ignore it and continue
   if (manySecond) {
-    manyToManyTables.push(
-      `Table ${manyFirst?.relationName} {\n` +
-        `${generateJoinFields(
-          [manyFirst, manySecond],
-          models,
-          mapToDbSchema,
-        )}` +
-        '\n}',
-    );
+    pairs.push([manyFirst, manySecond]);
   }
 
-  return generateTables(
+  return pairFields(
     manyToManyFields.filter(
       (field) => field.relationName !== manyFirst.relationName,
     ),
-    models,
-    manyToManyTables,
-    mapToDbSchema,
+    pairs,
   );
 }
 

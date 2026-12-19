@@ -1,6 +1,7 @@
 import { DBMLKeywords, PrismaScalars } from './../keywords';
 import { DMMF } from '@prisma/generator-helper';
 import { getModelByType } from './model';
+import { quoteNote, stripAnnotations } from './documentation';
 
 export function generateTables(
   models: DMMF.Model[],
@@ -63,8 +64,8 @@ const generateTableCompositeUniqueIndex = (
 };
 
 const generateTableDocumentation = (model: DMMF.Model): string => {
-  const doc = model.documentation?.replace(/'/g, "\\'");
-  return doc ? `\n\n  Note: '${doc}'` : '';
+  const doc = stripAnnotations(model.documentation);
+  return doc ? `\n\n  Note: ${quoteNote(doc)}` : '';
 };
 
 const generateFields = (
@@ -127,10 +128,9 @@ const generateColumnDefinition = (field: DMMF.Field): string => {
     }
   }
 
-  if (field.documentation) {
-    columnDefinition.push(
-      `${DBMLKeywords.Note}: '${field.documentation.replace(/'/g, "\\'")}'`,
-    );
+  const note = stripAnnotations(field.documentation);
+  if (note) {
+    columnDefinition.push(`${DBMLKeywords.Note}: ${quoteNote(note)}`);
   }
 
   if (columnDefinition.length) {
