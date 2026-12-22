@@ -17,6 +17,14 @@ import {
 } from '../src/generator/dbml';
 
 describe('DBML', () => {
+  test('marking the generated file with @generated', async () => {
+    const dmmf = await generateDMMF(datamodelDbml);
+
+    const header = generateDBMLSchema(dmmf).split('\n\n')[0];
+
+    expect(header.split('\n')).toContain('//// @generated');
+  });
+
   test('generating simple dbml schema', async () => {
     const dmmf = await generateDMMF(datamodelDbml);
 

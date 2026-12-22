@@ -95,6 +95,7 @@ generates the following [schema.dbml](https://github.com/notiz-dev/prisma-dbml-g
 ```dbml
 //// ------------------------------------------------------
 //// THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+//// @generated
 //// ------------------------------------------------------
 
 Table User {
