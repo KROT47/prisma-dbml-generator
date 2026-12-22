@@ -6,6 +6,7 @@ import {
   datamodelTableGroupsManyToMany,
   datamodelTableGroupsMapped,
   datamodelTableGroupsNoName,
+  datamodelTsType,
 } from './fixtures/tableGroups.datamodel';
 import { generateDMMF } from './utils/generateDMMF';
 import {
@@ -104,7 +105,7 @@ describe('Annotations in /// comments', () => {
 Table Place {
   id Int [pk]
   point String [not null]
-  location String [not null, note: 'Where it is']
+  location String [not null, note: 'Where it is @tsType: Point']
   other String [not null, note: '@FieldType({ name: \\'X\\' })']
 
   Note: '''
@@ -114,6 +115,22 @@ Table Place {
 }`;
 
     expect(generateDBMLSchema(dmmf)).toEqual(expected);
+  });
+
+  test('@tsType ends the field note with the type name', async () => {
+    const dmmf = await generateDMMF(datamodelTsType);
+
+    const expected = `Table Place {
+  id Int [pk]
+  entrance String [not null, note: 'Coordinates of the entrance @tsType: Coordinates']
+  exit String [not null, note: '@tsType: Coordinates']
+  pin String [not null, note: '''
+    The owner\\'s pin
+    set by hand @tsType: Pin
+  ''']
+}`;
+
+    expect(generateDBMLSchema(dmmf)).toContain(expected);
   });
 
   test('a multi-line field note uses triple quotes', async () => {

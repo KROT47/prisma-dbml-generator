@@ -222,16 +222,19 @@ TableGroup history {
 
 A `///` line that starts with `@.` or `@` followed by a lowercase letter is treated as an annotation for a generator and is left out of table and field notes. This includes `@group`, `@type(...)`, `@tsType(...)`, `@check(...)` and `@.default(...)`. An annotation must fit on one line.
 
+`@tsType(X)` on a field also names its TypeScript type at the end of the field's note, as `@tsType: <Name>`. `<Name>` is `X` without its qualifier: `PrismaTypes.Coordinates` becomes `Coordinates`.
+
 ```prisma
 model Place {
   id Int @id
   /// Coordinates of the entrance
   /// @type(imports.point)
+  /// @tsType(PrismaTypes.Coordinates)
   point String
 }
 ```
 
-gives `point String [not null, note: 'Coordinates of the entrance']`. Other text stays in the note, including an `@` in the middle of a sentence and names starting with a capital, such as `@FieldType(...)`.
+gives `point String [not null, note: 'Coordinates of the entrance @tsType: Coordinates']`. Other text stays in the note, including an `@` in the middle of a sentence and names starting with a capital, such as `@FieldType(...)`.
 
 ## Development
 

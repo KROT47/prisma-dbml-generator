@@ -90,3 +90,20 @@ export const datamodelMultiLineFieldNote = /* Prisma */ `
     role String
   }
 `;
+
+export const datamodelTsType = /* Prisma */ `
+  model Place {
+    id Int @id
+    /// Coordinates of the entrance
+    /// @type(imports.point)
+    /// @tsType(PrismaTypes.Coordinates)
+    entrance String
+    /// @type(imports.point)
+    /// @tsType(PrismaTypes.Coordinates)
+    exit String
+    /// The owner's pin
+    /// @tsType(Pin)
+    /// set by hand
+    pin String
+  }
+`;

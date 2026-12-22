@@ -1,7 +1,7 @@
 import { DBMLKeywords, PrismaScalars } from './../keywords';
 import { DMMF } from '@prisma/generator-helper';
 import { getModelByType } from './model';
-import { quoteNote, stripAnnotations } from './documentation';
+import { fieldNote, quoteNote, stripAnnotations } from './documentation';
 
 export function generateTables(
   models: DMMF.Model[],
@@ -128,7 +128,7 @@ const generateColumnDefinition = (field: DMMF.Field): string => {
     }
   }
 
-  const note = stripAnnotations(field.documentation);
+  const note = fieldNote(field.documentation);
   if (note) {
     columnDefinition.push(`${DBMLKeywords.Note}: ${quoteNote(note)}`);
   }
